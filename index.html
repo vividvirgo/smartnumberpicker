@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SmartNumberPicker — Random Number Generator</title>
+  <meta name="description" content="Pick random numbers with ranges, multiple winners, and no repeats. Perfect for raffles, classrooms, and games." />
+  <style>
+    :root { --bg:#0b1220; --card:#101a33; --muted:#8ea3c2; --text:#e8f0ff; --accent:#7c5cff; --good:#4ef0b6; }
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:radial-gradient(900px 600px at 10% 0%, #1b1450 0%, var(--bg) 55%);color:var(--text)}
+    .wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#ff7ad9);display:grid;place-items:center;color:#0b0f22;font-weight:900}
+    nav a{color:var(--muted);text-decoration:none;margin-left:14px;font-size:14px}
+    nav a:hover{color:var(--text)}
+    h1{font-size:36px;line-height:1.1;margin:16px 0 8px}
+    p.sub{color:var(--muted);margin:0 0 18px;max-width:60ch}
+    .ad{display:grid;place-items:center;height:90px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);color:var(--muted);font-size:13px}
+    .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+    @media (max-width:860px){.grid{grid-template-columns:1fr}}
+    .card{background:rgba(16,26,51,.85);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    label{font-size:13px;color:var(--muted)}
+    input,select{background:#0c142c;border:1px solid rgba(255,255,255,.12);color:var(--text);padding:10px 12px;border-radius:12px;outline:none;width:100%}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    @media (max-width:520px){.row,.row3{grid-template-columns:1fr}}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    button{border:0;border-radius:14px;padding:11px 14px;font-weight:700;cursor:pointer}
+    .btn{background:linear-gradient(135deg,var(--accent),#ff7ad9);color:#0b0f22}
+    .btn2{background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.12)}
+    .btn2:hover{background:rgba(255,255,255,.12)}
+    .out{display:grid;gap:10px}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:rgba(12,20,44,.7);border:1px solid rgba(255,255,255,.10)}
+    .winners{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .chip{background:rgba(124,92,255,.2);border:1px solid rgba(124,92,255,.45);padding:8px 10px;border-radius:999px;font-weight:750}
+    .small{font-size:12px;color:var(--muted);line-height:1.35}
+    .ok{color:var(--good);font-weight:700}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">#</div>
+        <div>
+          <div style="font-weight:900;letter-spacing:.2px">SmartNumberPicker</div>
+          <div style="font-size:12px;color:var(--muted)">Raffles • Games • Classrooms</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#tool">Tool</a>
+        <a href="#about">About</a>
+        <a href="#privacy">Privacy</a>
+      </nav>
+    </header>
+
+    <div class="ad">Ad Slot (Top Leaderboard)</div>
+
+    <h1 id="tool">Pick winners instantly.</h1>
+    <p class="sub">Choose a range, pick multiple winners, and avoid repeats. Runs in your browser — no signup.</p>
+
+    <div class="grid">
+      <section class="card">
+        <div class="row">
+          <div>
+            <label for="min">Min</label>
+            <input id="min" type="number" value="1" />
+          </div>
+          <div>
+            <label for="max">Max</label>
+            <input id="max" type="number" value="100" />
+          </div>
+        </div>
+
+        <div class="row3" style="margin-top:10px">
+          <div>
+            <label for="count">How many winners?</label>
+            <input id="count" type="number" value="1" min="1" />
+          </div>
+          <div>
+            <label for="norepeats">No repeats?</label><br/>
+            <select id="norepeats">
+              <option value="yes" selected>Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+          <div>
+            <label for="sort">Sort output?</label><br/>
+            <select id="sort">
+              <option value="none" selected>As picked</option>
+              <option value="asc">Ascending</option>
+              <option value="desc">Descending</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn" id="pick">Pick</button>
+          <button class="btn2" id="copy">Copy</button>
+          <button class="btn2" id="reset">Reset</button>
+        </div>
+
+        <div class="out" style="margin-top:12px">
+          <div class="pill">
+            <div style="font-weight:800">Result:</div>
+            <div id="summary" style="color:var(--muted)">—</div>
+          </div>
+          <div class="winners" id="winners"></div>
+          <div class="small" id="hint"></div>
+        </div>
+      </section>
+
+      <aside class="card">
+        <div class="ad" style="height:250px;margin-bottom:12px">Ad Slot (Inline 300×250)</div>
+        <h3 style="margin:6px 0 8px">Use cases</h3>
+        <ul style="margin:0;padding-left:18px;color:var(--muted);line-height:1.55">
+          <li>Raffles & giveaways</li>
+          <li>Classroom random picks</li>
+          <li>Board games / dice substitute</li>
+          <li>Spin-free winner selection</li>
+        </ul>
+        <div class="small" style="margin-top:12px">
+          Pro tip: “No repeats” is perfect for classroom participation.
+        </div>
+      </aside>
+    </div>
+
+    <section class="card" id="about" style="margin-top:16px">
+      <h3 style="margin:0 0 8px">About</h3>
+      <div class="small">SmartNumberPicker is a lightweight random number tool. It runs locally in your browser.</div>
+    </section>
+
+    <section class="card" id="privacy" style="margin-top:16px">
+      <h3 style="margin:0 0 8px">Privacy</h3>
+      <div class="small">No accounts. No tracking by default. If you enable ads/analytics later, disclose it here.</div>
+    </section>
+
+    <div class="ad" style="margin-top:16px;height:100px">Ad Slot (Footer)</div>
+    <div class="small" style="margin-top:12px;color:var(--muted)">© <span id="year"></span> SmartNumberPicker</div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function randInt(min, max){
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pickWinners(){
+      const min = parseInt($("min").value, 10);
+      const max = parseInt($("max").value, 10);
+      const count = Math.max(1, parseInt($("count").value, 10) || 1);
+      const noRepeats = $("norepeats").value === "yes";
+      const sort = $("sort").value;
+
+      if(Number.isNaN(min) || Number.isNaN(max) || min > max){
+        $("summary").textContent = "Please enter a valid range (min ≤ max).";
+        $("winners").innerHTML = "";
+        $("hint").textContent = "";
+        return;
+      }
+
+      const rangeSize = max - min + 1;
+      if(noRepeats && count > rangeSize){
+        $("summary").textContent = `Not possible: ${count} unique picks from a range of ${rangeSize}.`;
+        $("winners").innerHTML = "";
+        $("hint").textContent = "Lower winners count or allow repeats.";
+        return;
+      }
+
+      let picks = [];
+      if(noRepeats){
+        // sample without replacement
+        const arr = [];
+        for(let i=min;i<=max;i++) arr.push(i);
+        for(let i=0;i<count;i++){
+          const idx = Math.floor(Math.random()*arr.length);
+          picks.push(arr[idx]);
+          arr.splice(idx,1);
+        }
+      } else {
+        for(let i=0;i<count;i++) picks.push(randInt(min,max));
+      }
+
+      const display = [...picks];
+      if(sort === "asc") display.sort((a,b)=>a-b);
+      if(sort === "desc") display.sort((a,b)=>b-a);
+
+      $("summary").innerHTML = `<span class="ok">Picked ${display.length}</span> from ${min}–${max}${noRepeats ? " (unique)" : ""}.`;
+      $("winners").innerHTML = display.map(n => `<span class="chip">${n}</span>`).join("");
+      $("hint").textContent = "Tip: Copy results and paste into your raffle spreadsheet or chat.";
+    }
+
+    function copyWinners(){
+      const chips = Array.from(document.querySelectorAll(".chip")).map(c=>c.textContent);
+      if(!chips.length) return;
+      navigator.clipboard.writeText(chips.join(", "));
+      $("hint").textContent = "Copied!";
+    }
+
+    function reset(){
+      $("min").value = 1;
+      $("max").value = 100;
+      $("count").value = 1;
+      $("norepeats").value = "yes";
+      $("sort").value = "none";
+      $("summary").textContent = "—";
+      $("winners").innerHTML = "";
+      $("hint").textContent = "";
+    }
+
+    $("pick").addEventListener("click", pickWinners);
+    $("copy").addEventListener("click", copyWinners);
+    $("reset").addEventListener("click", reset);
+    $("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
